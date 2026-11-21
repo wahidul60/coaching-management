@@ -1,97 +1,171 @@
-<mxfile host="65bd71144e">
-    <diagram id="coaching-erd-corrected" name="Corrected Coaching Management ERD">
-        <mxGraphModel dx="2713" dy="2615" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="1450" math="0" shadow="0">
-            <root>
-                <mxCell id="0"/>
-                <mxCell id="1" parent="0"/>
-                <mxCell id="Role" value="&lt;div style=&quot;font-family:Arial;font-size:12px;&quot;&gt;&lt;div style=&quot;font-weight:bold;text-align:center;padding:7px;background-color:#d5e8d4;border-bottom:1px solid #999;&quot;&gt;Role&lt;/div&gt;&lt;table style=&quot;width:100%;border-collapse:collapse;&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;PK id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;name (UNIQUE)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;description&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;values: ADMIN, HELPDESK, RECEPTIONIST, FOUNDING_MEMBER&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;align=left;verticalAlign=top;spacing=0;arcSize=0;fontColor=#191919;" parent="1" vertex="1">
-                    <mxGeometry x="40" y="-420" width="250" height="145" as="geometry"/>
-                </mxCell>
-                <mxCell id="User" value="&lt;div style=&quot;font-family:Arial;font-size:12px;&quot;&gt;&lt;div style=&quot;font-weight:bold;text-align:center;padding:7px;background-color:#dae8fc;border-bottom:1px solid #999;&quot;&gt;User&lt;/div&gt;&lt;table style=&quot;width:100%;border-collapse:collapse;&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;PK id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;FK role_id → Role.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;username (UNIQUE)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;email (UNIQUE, optional)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;password_hash&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;full_name&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;is_active&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;created_at&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;align=left;verticalAlign=top;spacing=0;arcSize=0;fontColor=#191919;" parent="1" vertex="1">
-                    <mxGeometry x="230" y="-70" width="300" height="215" as="geometry"/>
-                </mxCell>
-                <mxCell id="AcademicBatch" value="&lt;div style=&quot;font-family:Arial;font-size:12px;&quot;&gt;&lt;div style=&quot;font-weight:bold;text-align:center;padding:7px;background-color:#fff2cc;border-bottom:1px solid #999;&quot;&gt;AcademicBatch&lt;/div&gt;&lt;table style=&quot;width:100%;border-collapse:collapse;&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;PK id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;name&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;institution / school&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;academic_year&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;is_active&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;align=left;verticalAlign=top;spacing=0;arcSize=0;fontColor=#191919;" parent="1" vertex="1">
-                    <mxGeometry x="940" y="-330" width="290" height="190" as="geometry"/>
-                </mxCell>
-                <mxCell id="Student" value="&lt;div style=&quot;font-family:Arial;font-size:12px;&quot;&gt;&lt;div style=&quot;font-weight:bold;text-align:center;padding:7px;background-color:#d5e8d4;border-bottom:1px solid #999;&quot;&gt;Student&lt;/div&gt;&lt;table style=&quot;width:100%;border-collapse:collapse;&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;PK id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;token_number (UNIQUE)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;roll&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;full_name&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;phone_self&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;phone_guardian&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;blood_group&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;institution&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;FK academic_batch_id → AcademicBatch.id (current batch)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;photo_url&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;FK created_by → User.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;created_at&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;align=left;verticalAlign=top;spacing=0;arcSize=0;fontColor=#191919;" parent="1" vertex="1">
-                    <mxGeometry x="10" y="297.5" width="310" height="310" as="geometry"/>
-                </mxCell>
-                <mxCell id="AuditLog" value="&lt;div style=&quot;font-family:Arial;font-size:12px;&quot;&gt;&lt;div style=&quot;font-weight:bold;text-align:center;padding:7px;background-color:#f5f5f5;border-bottom:1px solid #999;&quot;&gt;AuditLog&lt;/div&gt;&lt;table style=&quot;width:100%;border-collapse:collapse;&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;PK id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;FK user_id → User.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;action&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;entity_type&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;entity_id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;details&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;created_at&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;align=left;verticalAlign=top;spacing=0;arcSize=0;fontColor=#191919;" parent="1" vertex="1">
-                    <mxGeometry x="470" y="340" width="300" height="225" as="geometry"/>
-                </mxCell>
-                <mxCell id="Enrollment" value="&lt;div style=&quot;font-family:Arial;font-size:12px;&quot;&gt;&lt;div style=&quot;font-weight:bold;text-align:center;padding:7px;background-color:#e1d5e7;border-bottom:1px solid #999;&quot;&gt;Enrollment&lt;/div&gt;&lt;table style=&quot;width:100%;border-collapse:collapse;&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;PK id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;FK student_id → Student.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;FK course_id → Course.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;FK academic_batch_id → AcademicBatch.id (batch at enrollment)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;agreed_fee&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;enrollment_date&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;status&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;is_active&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;align=left;verticalAlign=top;spacing=0;arcSize=0;fontColor=#191919;" parent="1" vertex="1">
-                    <mxGeometry x="630" y="645" width="330" height="270" as="geometry"/>
-                </mxCell>
-                <mxCell id="Payment" value="&lt;div style=&quot;font-family:Arial;font-size:12px;&quot;&gt;&lt;div style=&quot;font-weight:bold;text-align:center;padding:7px;background-color:#ffe6cc;border-bottom:1px solid #999;&quot;&gt;Payment&lt;/div&gt;&lt;table style=&quot;width:100%;border-collapse:collapse;&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;PK id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;receipt_no (UNIQUE)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;FK enrollment_id → Enrollment.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;amount_received&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;payment_method&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;transaction_reference&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;FK received_by → User.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;status: PENDING / APPROVED / REJECTED&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;received_at&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;created_at&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;align=left;verticalAlign=top;spacing=0;arcSize=0;fontColor=#191919;" parent="1" vertex="1">
-                    <mxGeometry x="1030" y="330" width="340" height="290" as="geometry"/>
-                </mxCell>
-                <mxCell id="PaymentApproval" value="&lt;div style=&quot;font-family:Arial;font-size:12px;&quot;&gt;&lt;div style=&quot;font-weight:bold;text-align:center;padding:7px;background-color:#e1d5e7;border-bottom:1px solid #999;&quot;&gt;PaymentApproval&lt;/div&gt;&lt;table style=&quot;width:100%;border-collapse:collapse;&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;PK id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;FK payment_id → Payment.id (UNIQUE)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;FK founding_member_id → User.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;current_status&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;rejection_reason&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;decided_at&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;updated_at&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;align=left;verticalAlign=top;spacing=0;arcSize=0;fontColor=#191919;" parent="1" vertex="1">
-                    <mxGeometry x="1490" y="325" width="300" height="240" as="geometry"/>
-                </mxCell>
-                <mxCell id="PaymentApprovalLog" value="&lt;div style=&quot;font-family:Arial;font-size:12px;&quot;&gt;&lt;div style=&quot;font-weight:bold;text-align:center;padding:7px;background-color:#f5f5f5;border-bottom:1px solid #999;&quot;&gt;PaymentApprovalLog&lt;/div&gt;&lt;table style=&quot;width:100%;border-collapse:collapse;&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;PK id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;FK payment_id → Payment.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;action&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;FK performed_by → User.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;remarks&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;created_at&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;align=left;verticalAlign=top;spacing=0;arcSize=0;fontColor=#191919;" parent="1" vertex="1">
-                    <mxGeometry x="1080" y="695" width="340" height="220" as="geometry"/>
-                </mxCell>
-                <mxCell id="PaymentCard" value="&lt;div style=&quot;font-family:Arial;font-size:12px;&quot;&gt;&lt;div style=&quot;font-weight:bold;text-align:center;padding:7px;background-color:#d5e8d4;border-bottom:1px solid #999;&quot;&gt;PaymentCard&lt;/div&gt;&lt;table style=&quot;width:100%;border-collapse:collapse;&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;PK id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;FK enrollment_id → Enrollment.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;card_number (UNIQUE)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;qr_token (UNIQUE)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;status: ACTIVE / REVOKED&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;generated_at&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;revoked_at&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;align=left;verticalAlign=top;spacing=0;arcSize=0;fontColor=#191919;" parent="1" vertex="1">
-                    <mxGeometry x="1510" y="667.5" width="300" height="225" as="geometry"/>
-                </mxCell>
-                <mxCell id="rel1" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#191919;" parent="1" source="Role" target="User" edge="1">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="rel2" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#191919;" parent="1" source="User" target="Student" edge="1">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="rel3" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#191919;" parent="1" source="AcademicBatch" target="Student" edge="1">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="rel4" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#191919;" parent="1" source="User" target="Course" edge="1">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="rel5" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#191919;" parent="1" source="User" target="AuditLog" edge="1">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="rel6" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#191919;" parent="1" source="Student" target="Enrollment" edge="1">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="rel7" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#191919;" parent="1" source="Course" target="Enrollment" edge="1">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="rel8" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#191919;" parent="1" source="AcademicBatch" target="Enrollment" edge="1">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="rel9" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#191919;" parent="1" source="Enrollment" target="Payment" edge="1">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="rel10" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#191919;" parent="1" source="User" target="Payment" edge="1">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="rel11" value="1 : 0..1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#191919;" parent="1" source="Payment" target="PaymentApproval" edge="1">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="rel12" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;startArrow=none;fontColor=#191919;" parent="1" source="Course" target="PaymentApproval" edge="1">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="rel13" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#191919;" parent="1" source="Payment" target="PaymentApprovalLog" edge="1">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="rel14" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#191919;" parent="1" source="User" target="PaymentApprovalLog" edge="1">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="rel15" value="1 : 0..N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#191919;" parent="1" source="Enrollment" target="PaymentCard" edge="1">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="DesignNotes" value="&lt;b&gt;DESIGN NOTES&lt;/b&gt;&lt;br&gt;1. Student.academic_batch_id = student's current batch.&lt;br&gt;2. Enrollment.academic_batch_id = batch at enrollment (historical snapshot).&lt;br&gt;3. PaymentApproval stores current/latest decision (one row per payment).&lt;br&gt;4. PaymentApprovalLog stores every submission, rejection, resubmission and approval event.&lt;br&gt;5. PaymentCard is an enrollment/course identity card, not a payment receipt. Issue after first approved payment; reissues create additional card records.&lt;br&gt;6. Keep financial receipts/payment history separate from the identity card." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacing=8;arcSize=0;fontColor=#191919;" parent="1" vertex="1">
-                    <mxGeometry x="180" y="655" width="300" height="300" as="geometry"/>
-                </mxCell>
-                <mxCell id="2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#191919;" parent="1" source="User" target="Course" edge="1">
-                    <mxGeometry relative="1" as="geometry">
-                        <mxPoint x="530" y="37.5" as="sourcePoint"/>
-                        <mxPoint x="1640" y="660" as="targetPoint"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="Course" value="&lt;div style=&quot;font-family:Arial;font-size:12px;&quot;&gt;&lt;div style=&quot;font-weight:bold;text-align:center;padding:7px;background-color:#f8cecc;border-bottom:1px solid #999;&quot;&gt;Course&lt;/div&gt;&lt;table style=&quot;width:100%;border-collapse:collapse;&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;PK id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;name&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;course_type&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;description&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;default_fee&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;is_active&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;FK created_by → User.id&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px;border-top:1px solid #ccc;text-align:left;&quot;&gt;created_at&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;align=left;verticalAlign=top;spacing=0;arcSize=0;fontColor=#191919;" parent="1" vertex="1">
-                    <mxGeometry x="1310" y="-150" width="290" height="245" as="geometry"/>
-                </mxCell>
-            </root>
-        </mxGraphModel>
-    </diagram>
-</mxfile>
+logo
+সার্চ
+
+নতুন
+১-১২ সকল প্রশ্ন
+
+এডমিশন প্রশ্ন
+
+সেলফ টেস্ট
+
+মডেল টেস্ট
+
+বুকশেলফ
+
+প্যাকেজ
+
+টিচার কর্ণার
+
+
+
+BR
+Britto Academic
+মেনু
+
+সার্চ
+নতুন
+
+১-১২ সকল প্রশ্ন
+এডমিশন প্রশ্ন
+
+সেলফ টেস্ট
+
+মডেল টেস্ট
+বুকশেলফ
+
+প্যাকেজ
+
+টিচার কর্ণার
+থিম
+
+
+লগআউট
+সকল সেটিং ক্লিয়ার করুন
+ফাইল ফরম্যাটিং
+ভৌত জগৎ ও পরিমাপ -এক্সাম ব্যাচ ২০২৭.pdf
+
+প্রজেক্ট সিলেক্ট করুন
+
+প্রশ্ন
+
+উত্তরপত্র
+
+শীট
+
+সাজেশন
+এডিট মোড
+এই পেজে এডিট করা যাবে। অন্য পেজে গেলে বা রিফ্রেশ করলে পরিবর্তন মুছে যাবে।
+
+পেজ ফরম্যাটিং
+প্রশ্নের নতুন সেট তৈরি
+নতুন সেট সেভ করুন
+Save
+নাম্বারিং টাইপ
+নাম্বারিং স্টাইল
+1,2..
+১,২..
+
+প্রশ্ন কলাম
+1
+2
+
+বহুনির্বাচনি কলাম
+1
+2
+
+অপশন স্টাইল
+
+⚪
+
+ক.
+
+(ক)
+
+ক)
+প্রশ্নের গ্যাপ
+কলাম গ্যাপ
+পেজ নম্বর
+
+পেজ বর্ডার
+কলাম ডিভাইডার
+টেক্সট ফরম্যাটিং
+ফন্ট সাইজ
+-
+16
++
+ফন্ট স্টাইল
+kalpurush
+ব্র্যান্ডিং
+প্রশ্নের হেডার
+
+Select
++ New
+Delete
+ওয়াটার মার্ক
+
+পেইজ ফুটার
+
+প্রশ্ন ফরম্যাটিং
+স্টার
+
+মার্কস
+সাল
+প্রশ্ন
+বহুনির্বাচনি অপশন
+উত্তর
+
+সমাধান
+
+ব্যাখ্যা
+
+
+সেটিং
+সেভ করুন
+টিউটোরিয়াল
+
+ডাউনলোড
++ Text
++ Image
++ Cells
++ Line
+Click "+ Text", "+ Image", "+ Cells", or "+ Line" to add elements
+বহুনির্বাচনি প্রশ্ন
+
+
+
+
+
+
+সৃজনশীল প্রশ্ন
+
+
+
+
+01.
+অসম আকৃতির একটি বস্তুর ঘনত্ব নির্ণয়ের জন্য একটি মাপক চোঙ এর সাহায্যে আয়তন ও নিক্তির সাহায্যে ভর পরিমাপ করা হলো। মাপক চোঙ সর্বনিম্ন 1ml এ দাগাঙ্কিত এবং নিক্তি দ্বারা সর্বনিম্ন 10 mg মাপা যায়। চোখে পানির আয়তন ছিল 53 ml । বস্তুটি পানিতে ডুবানোর পর আয়তন হলো 53ml । বস্তুটির ভর পরিমাপে পাওয়া গেল = 29.52 gm ।
+ক. পরিমাপের ত্রুটি কী?
+খ. মাপচোঙে পানির পরিবর্তে তেল ব্যবহার করা যাবে কি-না — ব্যাখ্যা কর।  
+গ. বস্তুটির ঘনত্ব নির্ণয় কর।
+ঘ. বস্তুর ঘনত্ব নির্ণয়ে সম্ভাব্য সর্বোচ্চ শতকরা ত্রুটি কত হতে পারে— গাণিতিক বিশ্লেষণের মাধ্যমে মতামত দাও।
+উত্তর:
+
+
+02.
+একটি সিলিন্ডারের আয়তন নির্ণয়ে স্ক্রু-গজের সাহায্যে ব্যাসার্ধ এবং স্লাইড ক্যালিপার্সের সাহায্যে দৈর্ঘ্য নির্ণয় করা হলো। স্লাইড ক্যালিপার্সের ভার্নিয়ার ধ্রুবক হলো 0.01 cm এবং স্কু-গজের লঘিষ্ঠ গণন 0.01 mm। পরিমাপ করে ব্যাসার্ধ 3.54 mm এবং দৈর্ঘ্য 4.37 cm পাওয়া গেল ।
+ক. মৌলিক একক কাকে বলে?
+খ. ছোট গোলকের ব্যাসার্ধ কেন স্ক্রু-গজের সাহায্যে মাপা হয়– ব্যাখ্যা কর।
+গ. সিলিন্ডারের আয়তন নির্ণয় কর।
+ঘ. সম্ভাব্য পরিমাপের ত্রুটির পরিমাণ 0.656% হবে কিনা গাণিতিকভাবে বিশ্লেষণ করে দেখাও।
+উত্তর:
+
+
+03.
+স্লাইড ক্যালিপার্সের সাহায্যে একটি সিলিন্ডারের দৈর্ঘ্যের ৫টি পাঠ যথাক্রমে 6.20 cm, 6.22 cm, 6.23 cm, 6.24 cm, 6.19 cm এবং স্ক্রুগজের সাহায্যে ব্যাস নির্ণয়ের ক্ষেত্রে প্রধান স্কেল পাঠ 4.5 mm ও বৃত্তাকার স্কেলের ভাগ সংখ্যা 37 পাওয়া গেল। স্ক্রুগজটির পীচ 0.5 mm এবং বৃত্তাকার স্কেলের মোট ভাগ সংখ্যা 50।
+নিচের প্রশ্নগুলোর উত্তর দাও। 
+ক. ত্রুটি কী?
+খ. পিছট ত্রুটি কীভাবে পরিহার করা যায়?
+গ. সিলিন্ডারটির ব্যাস নির্ণয় কর।
+ঘ. প্রমাণ বিচ্যুতি নির্ণয় করে তুমি কীভাবে সিলিন্ডারটির দৈর্ঘ্যের শুদ্ধতর মান নির্ণয় করবে আলোচনা কর।
+উত্তর:
+
+ভিউ টাইপ
