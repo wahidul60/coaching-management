@@ -8,13 +8,6 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-enum RoleName {
-  ADMIN
-  HELPDESK
-  RECEPTIONIST
-  FOUNDING_MEMBER
-}
-
 enum PaymentStatus {
   PENDING
   APPROVED
@@ -33,14 +26,6 @@ enum CardStatus {
   REVOKED
 }
 
-model Role {
-  id          String   @id @default(uuid()) @db.Uuid
-  name        RoleName @unique
-  description String?  @db.Text
-
-  @@map("roles")
-}
-
 model Student {
   id            String       @id @default(uuid()) @db.Uuid
   fullName      String       @map("full_name") @db.VarChar(150)
@@ -52,32 +37,23 @@ model Student {
   photoUrl      String?      @map("photo_url") @db.Text
   createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamp(6)
   enrollments   Enrollment[]
-  createdBy     String       @map("created_by") @db.Uuid
+  createdBy     String?      @map("created_by") @db.VarChar(100)
 
   @@index([roll])
   @@map("students")
 }
 
-model CourseCategory {
-  id          String   @id @default(uuid()) @db.Uuid
-  name        String   @unique @db.VarChar(100)
-  description String?  @db.Text
-  courses     Course[]
-
-  @@map("course_categories")
-}
-
 model Course {
-  id          String         @id @default(uuid()) @db.Uuid
-  name        String         @unique @db.VarChar(150)
-  categoryId  String         @map("category_id") @db.Uuid
-  fee         Decimal        @db.Decimal(10, 2)
-  description String?        @db.Text
-  isActive    Boolean        @default(true) @map("is_active")
-  createdBy   String         @map("created_by") @db.Uuid
-  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamp(6)
-  category    CourseCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  enrollments Enrollment[]
+  id            String       @id @default(uuid()) @db.Uuid
+  name          String       @unique @db.VarChar(150)
+  category      String       @map("category") @db.VarChar(100)
+  fee           Decimal      @db.Decimal(10, 2)
+  description   String?      @db.Text
+  isActive      Boolean      @default(true) @map("is_active")
+  createdBy     String       @map("created_by") @db.Text
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamp(6)
+  academicBatch String       @map("academic_batch") @db.VarChar(100)
+  enrollments   Enrollment[]
 
   @@map("courses")
 }
@@ -125,7 +101,7 @@ model PaymentApproval {
   rejectionReason String?       @map("rejection_reason") @db.Text
   reviewedAt      DateTime      @default(now()) @map("reviewed_at") @db.Timestamp(6)
   payment         Payment       @relation(fields: [paymentId], references: [id], onDelete: Cascade)
-  approvedBy      String        @map("approvedBy")
+  approvedByName  String?       @map("approved_by_name") @db.VarChar(100)
 
   @@map("payment_approvals")
 }
@@ -133,14 +109,14 @@ model PaymentApproval {
 model PaymentApprovalLog {
   id              String        @id @default(uuid()) @db.Uuid
   paymentId       String        @map("payment_id") @db.Uuid
-  actorId         String        @map("actor_id") @db.Uuid
+  actorName       String?       @map("actor_name") @db.VarChar(100)
   action          String        @db.VarChar(50)
   previousStatus  PaymentStatus @map("previous_status")
   newStatus       PaymentStatus @map("new_status")
   rejectionReason String?       @map("rejection_reason") @db.Text
   comments        String?       @db.Text
   createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamp(6)
-  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  payment         Payment       @relation(fields: [paymentId], references: [id], onDelete: Cascade)
 
   @@map("payment_approval_logs")
 }
@@ -161,7 +137,7 @@ model PaymentCard {
 
 model AuditLog {
   id        String   @id @default(uuid()) @db.Uuid
-  userId    String?  @map("user_id") @db.Uuid
+  actorName String?  @map("actor_name") @db.VarChar(100)
   action    String   @db.VarChar(100)
   module    String   @db.VarChar(100)
   details   Json?

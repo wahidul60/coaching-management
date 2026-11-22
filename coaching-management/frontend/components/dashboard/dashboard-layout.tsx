@@ -10,8 +10,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#eadef8] p-2 md:p-[3.8vw] lg:p-[3.9vw]">
-      <div className="mx-auto flex min-h-[calc(100vh-16px)] max-w-[1440px] overflow-hidden border border-[#282d36] bg-[#0e1219] shadow-2xl shadow-[#bba7d2]/30 md:min-h-[calc(100vh-7.6vw)]">
+    <div className="min-h-screen bg-[#0e1219] p-0">
+      <div className="flex min-h-screen w-full overflow-hidden">
         <Sidebar
           collapsed={collapsed}
           onToggle={() => setCollapsed((value) => !value)}

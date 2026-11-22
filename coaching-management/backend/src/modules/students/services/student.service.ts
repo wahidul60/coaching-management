@@ -31,7 +31,7 @@ export const createStudent = async (input: CreateStudentInputDto) => {
       bloodGroup: input.bloodGroup || null,
       schoolCollege: input.schoolCollege,
       photoUrl: input.photoUrl || null,
-      createdBy: input.createdBy,
+      createdBy: input.createdBy || null,
     },
   });
 
