@@ -2,14 +2,15 @@ import prisma from '../../../config/prisma.js';
 import { CreateCourseInputDto, UpdateCourseInputDto } from '../validators/course.validator.js';
 
 export const createCourse = async (input: CreateCourseInputDto) => {
-  const existingCourse = await prisma.course.findUnique({
+  const existingCourse = await prisma.course.findFirst({
     where: {
+      academicBatchId: input.academicBatchId,
       name: input.name,
     },
   });
 
   if (existingCourse) {
-    const error: any = new Error('A course with this name already exists.');
+    const error: any = new Error('A course with this name already exists in this academic batch.');
     error.statusCode = 409;
     throw error;
   }
@@ -18,7 +19,7 @@ export const createCourse = async (input: CreateCourseInputDto) => {
     data: {
       name: input.name,
       category: input.category,
-      academicBatch: input.academicBatch,
+      academicBatchId: input.academicBatchId,
       fee: input.fee,
       description: input.description || null,
       isActive: input.isActive ?? true,
@@ -40,12 +41,18 @@ export const updateCourse = async (id: string, input: UpdateCourseInputDto) => {
     throw error;
   }
 
-  if (input.name && input.name !== courseRecord.name) {
-    const existingCourse = await prisma.course.findUnique({
-      where: { name: input.name },
+  const batchIdToCheck = input.academicBatchId !== undefined ? input.academicBatchId : courseRecord.academicBatchId;
+  const nameToCheck = input.name !== undefined ? input.name : courseRecord.name;
+
+  if (nameToCheck !== courseRecord.name || batchIdToCheck !== courseRecord.academicBatchId) {
+    const existingCourse = await prisma.course.findFirst({
+      where: {
+        academicBatchId: batchIdToCheck,
+        name: nameToCheck,
+      },
     });
-    if (existingCourse) {
-      const error: any = new Error('A course with this name already exists.');
+    if (existingCourse && existingCourse.id !== id) {
+      const error: any = new Error('A course with this name already exists in this academic batch.');
       error.statusCode = 409;
       throw error;
     }
@@ -56,7 +63,7 @@ export const updateCourse = async (id: string, input: UpdateCourseInputDto) => {
     data: {
       ...(input.name !== undefined ? { name: input.name } : {}),
       ...(input.category !== undefined ? { category: input.category } : {}),
-      ...(input.academicBatch !== undefined ? { academicBatch: input.academicBatch } : {}),
+      ...(input.academicBatchId !== undefined ? { academicBatchId: input.academicBatchId } : {}),
       ...(input.fee !== undefined ? { fee: input.fee } : {}),
       ...(input.description !== undefined ? { description: input.description || null } : {}),
       ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
@@ -98,7 +105,6 @@ export const courseService = {
   deleteCourse,
 };
 
-
-
 export default courseService;
+
 
