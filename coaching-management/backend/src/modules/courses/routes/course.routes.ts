@@ -13,3 +13,4 @@ router.delete('/:id', courseController.deleteCourse);
 
 export default router;
 
+

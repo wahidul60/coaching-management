@@ -2,6 +2,16 @@ import prisma from '../../../config/prisma.js';
 import { CreateCourseInputDto, UpdateCourseInputDto } from '../validators/course.validator.js';
 
 export const createCourse = async (input: CreateCourseInputDto) => {
+  const batch = await prisma.academicBatch.findUnique({
+    where: { id: input.academicBatchId },
+  });
+
+  if (!batch) {
+    const error: any = new Error('Academic batch not found.');
+    error.statusCode = 404;
+    throw error;
+  }
+
   const existingCourse = await prisma.course.findFirst({
     where: {
       academicBatchId: input.academicBatchId,
@@ -10,7 +20,7 @@ export const createCourse = async (input: CreateCourseInputDto) => {
   });
 
   if (existingCourse) {
-    const error: any = new Error('A course with this name already exists in this academic batch.');
+    const error: any = new Error('Course already exists in this batch');
     error.statusCode = 409;
     throw error;
   }
@@ -67,7 +77,6 @@ export const updateCourse = async (id: string, input: UpdateCourseInputDto) => {
       ...(input.fee !== undefined ? { fee: input.fee } : {}),
       ...(input.description !== undefined ? { description: input.description || null } : {}),
       ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
-      ...(input.createdBy !== undefined ? { createdBy: input.createdBy } : {}),
     },
   });
 
@@ -106,5 +115,6 @@ export const courseService = {
 };
 
 export default courseService;
+
 
 

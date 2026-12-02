@@ -21,7 +21,7 @@ const API_URL = "http://localhost:5000/api";
 const inputClass =
   "border-[#323843] bg-[#10151d] text-[13px] text-[#d8dce4] placeholder:text-[#777e8d]";
 const selectClass =
-  "flex h-10 w-full rounded-md border border-[#323843] bg-[#10151d] px-3 py-2 text-[13px] text-[#d8dce4] focus:outline-none focus:ring-1 focus:ring-[#5b52e8]";
+  "flex h-10 w-full rounded-md border border-[#323843] bg-[#10151d] px-3 py-2 text-[13px] text-[#d8dce4] focus:outline-none focus:ring-1 focus:ring-[#5b52e8] [color-scheme:dark]";
 const labelClass = "text-[12px] text-[#c3c7cf]";
 const dialogClass = "border-[#2a3039] bg-[#151a21] text-[#dfe2e8]";
 const cancelBtnClass =
@@ -32,7 +32,8 @@ interface Course {
   id: string;
   name: string;
   category: string;
-  academicBatch: string;
+  academicBatchId: string;
+  academicBatch?: { id: string; name: string };
   fee: number | string;
   description?: string | null;
   isActive: boolean;
@@ -58,7 +59,7 @@ const EMPTY_FORM = {
 const COLUMNS: { key: keyof Course; label: string }[] = [
   { key: "name", label: "Course Name" },
   { key: "category", label: "Category" },
-  { key: "academicBatch", label: "Batch" },
+  { key: "academicBatchId", label: "Batch" },
   { key: "fee", label: "Fee (৳)" },
   { key: "isActive", label: "Status" },
 ];
@@ -75,12 +76,16 @@ async function api(path: string, options: RequestInit = {}) {
   });
   const data = await res.json();
   if (!res.ok || data.success === false) {
-    throw new Error(data.error?.message || "Request failed.");
+    const details = data.error?.details
+      ?.map((d: { field: string; message: string }) => d.message)
+      .join(" ");
+    throw new Error(details || data.error?.message || "Request failed.");
   }
   return data;
 }
 
 function getSortValue(course: Course, key: keyof Course) {
+  if (key === "academicBatchId") return String(course.academicBatch?.name ?? "").toLowerCase();
   const value = course[key];
   if (key === "fee") return Number(value);
   if (key === "createdAt") return value ? new Date(value as string).getTime() : 0;
@@ -121,8 +126,8 @@ export default function CoursesPage() {
     try {
       const data = await api("/courses");
       setCourses(data.data.courses || data.data || []);
-    } catch {
-      // ignore
+    } catch (err: any) {
+      toast.error(err.message || "Failed to load data.");
     } finally {
       setFetching(false);
     }
@@ -132,8 +137,8 @@ export default function CoursesPage() {
     try {
       const data = await api("/batches");
       setAcademicBatches(data.data.batches || data.data || []);
-    } catch {
-      // ignore
+    } catch (err: any) {
+      toast.error(err.message || "Failed to load data.");
     }
   }, []);
 
@@ -172,7 +177,7 @@ export default function CoursesPage() {
     setForm({
       name: course.name,
       category: course.category,
-      batch: course.academicBatch,
+      batch: course.academicBatchId,
       fee: String(course.fee),
       description: course.description || "",
       isActive: course.isActive,
@@ -195,7 +200,7 @@ export default function CoursesPage() {
         body: JSON.stringify({ name: batchName }),
       });
       toast.success("Academic batch created successfully!");
-      setField("batch", data.data.batch?.name || data.data?.name || batchName);
+      setField("batch", data.data.batch?.id || data.data?.id || "");
       setNewBatchName("");
       setBatchModalOpen(false);
       fetchBatches();
@@ -236,17 +241,23 @@ export default function CoursesPage() {
 
     try {
       setLoading(true);
+      const payload: any = {
+        name: name.trim(),
+        category: category.trim(),
+        fee: Number(fee),
+        description: description.trim() || null,
+        isActive,
+      };
+      if (!editingCourseId) {
+        payload.academicBatchId = batch;
+        payload.createdBy = createdBy.trim();
+      } else {
+        if (batch) payload.academicBatchId = batch;
+      }
+
       await api(editingCourseId ? `/courses/${editingCourseId}` : "/courses", {
         method: editingCourseId ? "PUT" : "POST",
-        body: JSON.stringify({
-          name: name.trim(),
-          category: category.trim(),
-          academicBatch: batch.trim(),
-          fee: Number(fee),
-          description: description.trim() || null,
-          isActive,
-          createdBy: createdBy.trim(),
-        }),
+        body: JSON.stringify(payload),
       });
 
       toast.success(
@@ -337,11 +348,12 @@ export default function CoursesPage() {
                 value={form.batch}
                 onChange={(e) => setField("batch", e.target.value)}
                 required
+                disabled={!!editingCourseId}
                 className={selectClass}
               >
-                <option value="">Select a batch</option>
+                <option value="" className="bg-[#10151d] text-[#d8dce4]">Select a batch</option>
                 {academicBatches.map((b) => (
-                  <option key={b.id || b.name} value={b.name}>
+                  <option key={b.id || b.name} value={b.id} className="bg-[#10151d] text-[#d8dce4]">
                     {b.name}
                   </option>
                 ))}
@@ -359,9 +371,9 @@ export default function CoursesPage() {
                 required
                 className={selectClass}
               >
-                <option value="">Select a category</option>
-                <option value="Academic">Academic</option>
-                <option value="Admission">Admission</option>
+                <option value="" className="bg-[#10151d] text-[#d8dce4]">Select a category</option>
+                <option value="Academic" className="bg-[#10151d] text-[#d8dce4]">Academic</option>
+                <option value="Admission" className="bg-[#10151d] text-[#d8dce4]">Admission</option>
               </select>
             </div>
 
@@ -405,6 +417,7 @@ export default function CoursesPage() {
                 value={form.createdBy}
                 onChange={(e) => setField("createdBy", e.target.value)}
                 required
+                disabled={!!editingCourseId}
                 className={inputClass}
               />
             </div>
@@ -556,7 +569,7 @@ export default function CoursesPage() {
                       </span>
                     </td>
                     <td className="p-3 text-[#858b96]">
-                      {course.academicBatch}
+                      {course.academicBatch?.name}
                     </td>
                     <td className="p-3 font-semibold text-[#50d598]">
                       ৳{Number(course.fee).toLocaleString()}
