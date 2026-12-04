@@ -8,8 +8,6 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-
-
 model AcademicBatch {
   id          String       @id @default(uuid()) @db.Uuid
   name        String       @unique @db.VarChar(150)
@@ -61,28 +59,27 @@ model Student {
 model Enrollment {
   id              String           @id @default(uuid()) @db.Uuid
   studentId       String           @map("student_id") @db.Uuid
+  roll            String           @db.VarChar(50)
   courseId        String           @map("course_id") @db.Uuid
   academicBatchId String           @map("academic_batch_id") @db.Uuid
   agreedFee       Decimal          @map("agreed_fee") @db.Decimal(10, 2)
   status          EnrollmentStatus @default(ACTIVE)
   enrolledAt      DateTime         @default(now()) @map("enrolled_at") @db.Timestamp(6)
-
-  academicBatch AcademicBatch @relation(fields: [academicBatchId], references: [id], onDelete: Restrict)
-  course        Course        @relation(fields: [courseId], references: [id], onDelete: Restrict)
-  student       Student       @relation(fields: [studentId], references: [id], onDelete: Restrict)
-  paymentCards  PaymentCard[]
-  payments      Payment[]
+  academicBatch   AcademicBatch    @relation(fields: [academicBatchId], references: [id], onDelete: Restrict)
+  course          Course           @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  student         Student          @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  paymentCards    PaymentCard[]
+  payments        Payment[]
 
   @@unique([studentId, courseId], name: "student_course_unique")
-  @@index([academicBatchId])
-  @@index([studentId])
-  @@index([courseId])
+  @@index([roll])
   @@map("enrollments")
 }
 
 model Payment {
   id                   String        @id @default(uuid()) @db.Uuid
   enrollmentId         String        @map("enrollment_id") @db.Uuid
+  roll                 String        @db.VarChar(50)
   receptionistName     String        @map("receptionist_name") @db.VarChar(150)
   paymentReference     String        @unique @map("payment_reference") @db.VarChar(100)
   amountReceived       Decimal       @map("amount_received") @db.Decimal(10, 2)
@@ -104,6 +101,7 @@ model Payment {
   @@index([enrollmentId])
   @@index([status])
   @@index([paymentDate])
+  @@index([roll])
   @@map("payments")
 }
 
