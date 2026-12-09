@@ -98,6 +98,7 @@ const createPaymentOnce = async (input: CreatePaymentInputDto, actorName: string
           include: {
             student: true,
             course: true,
+            academicBatch: true,
           },
         },
         approval: true,
@@ -150,7 +151,7 @@ export const getPayments = async (filters?: ListPaymentsQuery) => {
       ...(filters?.status ? { status: filters.status } : {}),
       ...(filters?.enrollmentId ? { enrollmentId: filters.enrollmentId } : {}),
       ...(filters?.roll ? { roll: { contains: filters.roll, mode: 'insensitive' } } : {}),
-      ...(filters?.token ? { verificationToken: filters.token } : {}),
+      ...(filters?.token ? { paymentReference: filters.token } : {}),
       ...(filters?.from || filters?.to ? {
         paymentDate: {
           ...(filters?.from ? { gte: filters.from } : {}),
@@ -163,6 +164,7 @@ export const getPayments = async (filters?: ListPaymentsQuery) => {
         include: {
           student: true,
           course: true,
+          academicBatch: true,
         },
       },
       approval: true,
@@ -184,6 +186,7 @@ export const getPaymentById = async (id: string) => {
         include: {
           student: true,
           course: true,
+          academicBatch: true,
         },
       },
       approval: true,
@@ -310,26 +313,6 @@ export const reviewPayment = async (id: string, input: ReviewPaymentInputDto, re
         comments: input.comments || null,
       },
     });
-
-    if (newStatus === 'APPROVED') {
-      const existingCard = await tx.paymentCard.findFirst({
-        where: { enrollmentId: paymentRecord.enrollmentId },
-      });
-
-      if (!existingCard) {
-        const cardNumber = `CARD-${paymentRecord.roll}-${Date.now().toString().slice(-6)}`;
-        const qrToken = `QR-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
-
-        await tx.paymentCard.create({
-          data: {
-            enrollmentId: paymentRecord.enrollmentId,
-            cardNumber,
-            qrToken,
-            status: 'ACTIVE',
-          },
-        });
-      }
-    }
 
     return {
       payment: updatedPayment,

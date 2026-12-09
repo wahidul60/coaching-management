@@ -6,7 +6,9 @@ import studentRoutes from './modules/students/routes/student.routes.js';
 import courseRoutes from './modules/courses/routes/course.routes.js';
 import batchRoutes from './modules/batches/routes/batch.routes.js';
 import paymentRoutes from './modules/payments/routes/payment.routes.js';
+import approvalRoutes from './modules/approvals/routes/approval.routes.js';
 import enrollmentRoutes from './modules/enrollments/routes/enrollment.routes.js';
+import dashboardRoutes from './modules/dashboard/routes/dashboard.routes.js';
 import errorHandler from './middleware/error.middleware.js';
 import { loginRateLimiter } from './middleware/rateLimit.middleware.js';
 
@@ -31,6 +33,8 @@ app.use('/api/courses', courseRoutes);
 app.use('/api/batches', batchRoutes);
 app.use('/api/enrollments', enrollmentRoutes);
 app.use('/api/payments', paymentRoutes);
+app.use('/api/approvals', approvalRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 // Centralized Error Handler
 app.use(errorHandler);

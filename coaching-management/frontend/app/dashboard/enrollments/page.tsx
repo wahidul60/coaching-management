@@ -1,7 +1,16 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { Plus, Loader2, CheckCircle2, Pencil, Trash2 } from "lucide-react";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import {
+  Plus,
+  Loader2,
+  CheckCircle2,
+  Pencil,
+  Trash2,
+  ArrowUp,
+  ArrowDown,
+  ArrowUpDown,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -146,6 +155,23 @@ const statusStyle: Record<EnrollmentStatus, string> = {
 
 const statusOptions = STATUSES.map((s) => ({ value: s, label: s }));
 
+type EnrollmentSortKey =
+  | "student"
+  | "course"
+  | "batch"
+  | "agreedFee"
+  | "enrolledAt"
+  | "status";
+
+const enrollmentColumns: { key: EnrollmentSortKey; label: string }[] = [
+  { key: "student", label: "Student Name" },
+  { key: "course", label: "Course" },
+  { key: "batch", label: "Academic Batch" },
+  { key: "agreedFee", label: "Agreed Fee" },
+  { key: "enrolledAt", label: "Enrollment Date" },
+  { key: "status", label: "Status" },
+];
+
 // ---------- Main component ----------
 
 export default function EnrollmentsClient() {
@@ -162,6 +188,8 @@ export default function EnrollmentsClient() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [filterBatch, setFilterBatch] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
+  const [sortKey, setSortKey] = useState<EnrollmentSortKey | null>(null);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<EnrollmentForm>(emptyForm());
@@ -401,6 +429,16 @@ export default function EnrollmentsClient() {
     }
   };
 
+  const handleSort = (key: EnrollmentSortKey) => {
+    if (sortKey === key) {
+      setSortDirection((direction) => (direction === "asc" ? "desc" : "asc"));
+      return;
+    }
+
+    setSortKey(key);
+    setSortDirection("asc");
+  };
+
   // ---------- Derived data ----------
 
   const courseOptions = courses.map((c) => ({
@@ -411,6 +449,69 @@ export default function EnrollmentsClient() {
   const batchOptions = batches.map((b) => ({ value: b.id, label: b.name }));
 
   const hasFilters = !!(search || filterBatch || filterStatus);
+  const sortedEnrollments = useMemo(() => {
+    if (!sortKey) return enrollments;
+
+    const collator = new Intl.Collator(undefined, {
+      numeric: true,
+      sensitivity: "base",
+    });
+
+    return [...enrollments].sort((a, b) => {
+      let comparison = 0;
+
+      switch (sortKey) {
+        case "student": {
+          const aRoll =
+            a.student?.roll ||
+            students.find((student) => student.id === a.studentId)?.roll ||
+            "";
+          const bRoll =
+            b.student?.roll ||
+            students.find((student) => student.id === b.studentId)?.roll ||
+            "";
+          comparison = collator.compare(aRoll, bRoll);
+          break;
+        }
+        case "course": {
+          const aName =
+            a.course?.name ||
+            courses.find((course) => course.id === a.courseId)?.name ||
+            "";
+          const bName =
+            b.course?.name ||
+            courses.find((course) => course.id === b.courseId)?.name ||
+            "";
+          comparison = collator.compare(aName, bName);
+          break;
+        }
+        case "batch": {
+          const aName =
+            a.academicBatch?.name ||
+            batches.find((batch) => batch.id === a.academicBatchId)?.name ||
+            "";
+          const bName =
+            b.academicBatch?.name ||
+            batches.find((batch) => batch.id === b.academicBatchId)?.name ||
+            "";
+          comparison = collator.compare(aName, bName);
+          break;
+        }
+        case "agreedFee":
+          comparison = Number(a.agreedFee) - Number(b.agreedFee);
+          break;
+        case "enrolledAt":
+          comparison =
+            new Date(a.enrolledAt).getTime() - new Date(b.enrolledAt).getTime();
+          break;
+        case "status":
+          comparison = collator.compare(a.status, b.status);
+          break;
+      }
+
+      return sortDirection === "asc" ? comparison : -comparison;
+    });
+  }, [enrollments, sortKey, sortDirection, students, courses, batches]);
 
   // ---------- Render ----------
 
@@ -498,23 +599,50 @@ export default function EnrollmentsClient() {
             <table className="w-full text-left text-[13px] text-[#d8dce4]">
               <thead className="select-none border-b border-[#252c36] bg-[#10151d] text-[11px] uppercase text-[#858b96]">
                 <tr>
-                  {[
-                    "Student Name",
-                    "Course",
-                    "Academic Batch",
-                    "Agreed Fee",
-                    "Enrollment Date",
-                    "Status",
-                  ].map((h) => (
-                    <th key={h} className="p-3">
-                      {h}
+                  {enrollmentColumns.map(({ key, label }) => (
+                    <th
+                      key={key}
+                      className="p-3"
+                      aria-sort={
+                        sortKey === key
+                          ? sortDirection === "asc"
+                            ? "ascending"
+                            : "descending"
+                          : "none"
+                      }
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleSort(key)}
+                        className="inline-flex items-center gap-1 hover:text-white"
+                        aria-label={`Sort by ${
+                          key === "student" ? "student roll" : label
+                        }${
+                          sortKey === key
+                            ? sortDirection === "asc"
+                              ? " descending"
+                              : " ascending"
+                            : ""
+                        }`}
+                      >
+                        {label}
+                        {sortKey === key ? (
+                          sortDirection === "asc" ? (
+                            <ArrowUp size={12} />
+                          ) : (
+                            <ArrowDown size={12} />
+                          )
+                        ) : (
+                          <ArrowUpDown size={12} />
+                        )}
+                      </button>
                     </th>
                   ))}
                   <th className="p-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#252c36]">
-                {enrollments.map((item) => {
+                {sortedEnrollments.map((item) => {
                   const student =
                     item.student || students.find((s) => s.id === item.studentId);
                   const course =

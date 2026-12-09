@@ -40,6 +40,11 @@ const remarksSchema = z
   .optional()
   .nullable();
 
+export const paymentLookupTokenSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{6}$/, { message: 'Token must be exactly 6 digits.' });
+
 export const createPaymentSchema = z.object({
   enrollmentId: z
     .string()
@@ -114,7 +119,7 @@ export const listPaymentsQuerySchema = z.object({
   status: paymentStatusEnum.optional(),
   enrollmentId: z.string().trim().uuid({ message: 'Enrollment ID must be a valid UUID.' }).optional(),
   roll: z.string().trim().optional(),
-  token: z.string().trim().regex(/^\d{6,7}$/, { message: 'Token must be 6 or 7 digits.' }).optional(),
+  token: paymentLookupTokenSchema.optional(),
   from: z.coerce.date().optional(),
   to: z.coerce.date().optional(),
   page: z.coerce.number().int().min(1, { message: 'Page must be at least 1.' }).default(1),

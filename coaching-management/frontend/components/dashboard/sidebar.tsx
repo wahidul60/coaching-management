@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   BarChart3,
   BookOpen,
@@ -37,6 +37,14 @@ type NavItem = {
   badge?: string;
 };
 type SubmenuItem = { label: string; href: string };
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+
+interface ApprovalCountResponse {
+  success?: boolean;
+  data?: { pendingCount?: number };
+  error?: { message?: string };
+}
 
 const studentSubmenu: SubmenuItem[] = [
   { label: "All Students", href: "/dashboard/students" },
@@ -81,7 +89,6 @@ const primaryItems: NavItem[] = [
     detail: "Pending payment approvals",
     href: "/dashboard/approvals",
     icon: FileCheck2,
-    badge: "3",
   },
   {
     label: "Report",
@@ -116,10 +123,12 @@ function NavLink({
   item,
   collapsed,
   onClose,
+  badge,
 }: {
   item: NavItem;
   collapsed: boolean;
   onClose: () => void;
+  badge?: string | null;
 }) {
   const pathname = usePathname();
   const active =
@@ -127,6 +136,7 @@ function NavLink({
       ? pathname === item.href
       : pathname.startsWith(item.href);
   const Icon = item.icon;
+  const badgeText = badge === undefined ? item.badge : badge;
 
   return (
     <Link
@@ -158,13 +168,15 @@ function NavLink({
           )}
         </span>
       )}
-      {!collapsed && item.badge && (
-        <span className="ml-auto rounded-full bg-[#3931b5] px-1.5 py-0.5 text-[8px] text-white">
-          {item.badge}
+      {!collapsed && badgeText && (
+        <span className="ml-auto min-w-5 rounded-full bg-[#3931b5] px-1.5 py-0.5 text-center text-[8px] text-white">
+          {badgeText}
         </span>
       )}
-      {collapsed && item.badge && (
-        <span className="absolute right-2 top-1 h-1.5 w-1.5 rounded-full bg-[#5b52e8]" />
+      {collapsed && badgeText && (
+        <span className="absolute right-1 top-0 min-w-4 rounded-full bg-[#3931b5] px-1 text-center text-[8px] leading-4 text-white">
+          {badgeText}
+        </span>
       )}
     </Link>
   );
@@ -259,6 +271,54 @@ export function Sidebar({
   mobileOpen,
   onClose,
 }: SidebarProps) {
+  const [pendingApprovalCount, setPendingApprovalCount] = useState<number | null>(
+    null
+  );
+
+  const loadPendingApprovalCount = useCallback(async () => {
+    try {
+      const response = await fetch(`${API_URL}/approvals?limit=1`);
+      const result = (await response.json()) as ApprovalCountResponse;
+      const count = result.data?.pendingCount;
+      if (
+        !response.ok ||
+        result.success !== true ||
+        typeof count !== "number"
+      ) {
+        throw new Error(
+          result.error?.message || `Request failed (${response.status})`
+        );
+      }
+      setPendingApprovalCount(count);
+    } catch (error) {
+      console.error("Failed to load pending approval count:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadPendingApprovalCount();
+    const intervalId = window.setInterval(loadPendingApprovalCount, 30000);
+    const handleApprovalCountUpdated = () => loadPendingApprovalCount();
+    window.addEventListener("approval-count-updated", handleApprovalCountUpdated);
+    window.addEventListener("focus", handleApprovalCountUpdated);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener(
+        "approval-count-updated",
+        handleApprovalCountUpdated
+      );
+      window.removeEventListener("focus", handleApprovalCountUpdated);
+    };
+  }, [loadPendingApprovalCount]);
+
+  const approvalBadge =
+    pendingApprovalCount === null
+      ? null
+      : pendingApprovalCount > 99
+        ? "99+"
+        : String(pendingApprovalCount);
+
   return (
     <>
       <div
@@ -327,6 +387,11 @@ export function Sidebar({
                   item={item}
                   collapsed={collapsed}
                   onClose={onClose}
+                  badge={
+                    item.href === "/dashboard/approvals"
+                      ? approvalBadge
+                      : undefined
+                  }
                 />
               ),
             )}

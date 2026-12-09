@@ -1,198 +1,315 @@
-import { WarningMessage } from "@/components/ui/warning-message";
+"use client";
+
+import { useEffect, useState } from "react";
 import {
-  AlertTriangle,
-  BarChart3,
   BookOpen,
-  Boxes,
-  KeyRound,
-  Link2,
-  Network,
-  X,
+  CheckCircle2,
+  CircleDollarSign,
+  Clock3,
+  GraduationCap,
+  Layers,
+  Loader2,
+  RefreshCw,
+  Users,
+  Wallet,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
-const quickStart = [
-  {
-    number: "1.",
-    title: "Create API key",
-    text: "Go to API Keys. Generate one key per environment.",
-    icon: KeyRound,
-    tone: "pink",
-  },
-  {
-    number: "2.",
-    title: "Connect providers",
-    text: "Add accounts in Providers. Supports OAuth, API Key, and free tiers.",
-    icon: Boxes,
-    tone: "green",
-  },
-  {
-    number: "3.",
-    title: "Point your client",
-    text: "Set base URL to http://localhost:20128/v1 in your IDE or API client.",
-    icon: Link2,
-    tone: "blue",
-  },
-  {
-    number: "4.",
-    title: "Monitor & optimize",
-    text: "Track tokens, cost and errors in Request Logs and Analytics.",
-    icon: BarChart3,
-    tone: "amber",
-  },
-];
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
-const providers = [
-  ["Kiro AI", "top-6 left-[47%]", "violet"],
-  ["ZenMux Free (Web)", "top-16 left-[36%]", "green"],
-  ["LLM7.io", "top-16 left-[58%]", "violet"],
-  ["OpenCode Free", "top-24 left-[47%]", "pink"],
-  ["Kilo Code", "top-28 left-[55%]", "yellow"],
-  ["Kiml Web (Moonshot AI)", "top-28 left-[40%]", "slate"],
-  ["MiMoCode (Free)", "top-36 left-[63%]", "slate"],
-  ["Z.ai Web (Free)", "top-36 left-[31%]", "blue"],
-  ["DuckDuckGo AI Chat", "top-44 left-[42%]", "orange"],
-  ["Antigravity CLI", "top-44 left-[57%]", "slate"],
-];
+type PaymentStatus = "PENDING" | "APPROVED" | "REJECTED";
 
-const toneClasses: Record<string, string> = {
-  pink: "bg-[#321d32] text-[#e65687]",
-  green: "bg-[#153a2e] text-[#50d598]",
-  blue: "bg-[#162b4b] text-[#54a7ee]",
-  amber: "bg-[#41341a] text-[#efba4b]",
+interface RecentPayment {
+  id: string;
+  paymentReference: string;
+  roll: string;
+  amountReceived: number | string;
+  paymentMethod: string;
+  paymentDate: string;
+  status: PaymentStatus;
+  enrollment?: {
+    student?: { fullName: string };
+    course?: { name: string };
+  };
+}
+
+interface DashboardData {
+  summary: {
+    studentCount: number;
+    activeEnrollmentCount: number;
+    activeCourseCount: number;
+    batchCount: number;
+    pendingApprovalCount: number;
+    pendingAmount: number | string;
+    approvedAmount: number | string;
+    totalDue: number | string;
+  };
+  recentPayments: RecentPayment[];
+}
+
+interface ApiResponse<T> {
+  success?: boolean;
+  data?: T;
+  error?: { message?: string };
+}
+
+const paymentStatusClass: Record<PaymentStatus, string> = {
+  PENDING: "bg-amber-500/10 text-amber-300",
+  APPROVED: "bg-emerald-500/10 text-emerald-400",
+  REJECTED: "bg-rose-500/10 text-rose-400",
 };
 
+function formatAmount(value: number | string) {
+  const amount = Number(value);
+  return Number.isFinite(amount)
+    ? `৳${amount.toLocaleString("en-BD", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })}`
+    : "—";
+}
+
 export default function DashboardPage() {
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadSummary = async () => {
+      try {
+        setLoading(true);
+        setError("");
+        const response = await fetch(`${API_URL}/dashboard/summary`, {
+          signal: controller.signal,
+        });
+        const result = (await response.json()) as ApiResponse<DashboardData>;
+        if (!response.ok || result.success !== true || !result.data) {
+          throw new Error(
+            result.error?.message || `Request failed (${response.status})`
+          );
+        }
+        if (!controller.signal.aborted) setData(result.data);
+      } catch (loadError) {
+        if (!controller.signal.aborted) {
+          setError(
+            loadError instanceof Error
+              ? loadError.message
+              : "Failed to load dashboard summary."
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+
+    loadSummary();
+    return () => controller.abort();
+  }, [refreshKey]);
+
+  const summary = data?.summary;
+  const metrics = summary
+    ? [
+        {
+          label: "Students",
+          value: summary.studentCount.toLocaleString(),
+          icon: Users,
+          color: "text-sky-400",
+          bg: "bg-sky-500/10",
+        },
+        {
+          label: "Active enrollments",
+          value: summary.activeEnrollmentCount.toLocaleString(),
+          icon: GraduationCap,
+          color: "text-violet-400",
+          bg: "bg-violet-500/10",
+        },
+        {
+          label: "Active courses",
+          value: summary.activeCourseCount.toLocaleString(),
+          icon: BookOpen,
+          color: "text-blue-400",
+          bg: "bg-blue-500/10",
+        },
+        {
+          label: "Academic batches",
+          value: summary.batchCount.toLocaleString(),
+          icon: Layers,
+          color: "text-fuchsia-400",
+          bg: "bg-fuchsia-500/10",
+        },
+        {
+          label: "Pending approvals",
+          value: summary.pendingApprovalCount.toLocaleString(),
+          icon: Clock3,
+          color: "text-amber-300",
+          bg: "bg-amber-500/10",
+        },
+        {
+          label: "Pending payment amount",
+          value: formatAmount(summary.pendingAmount),
+          icon: Wallet,
+          color: "text-orange-300",
+          bg: "bg-orange-500/10",
+        },
+        {
+          label: "Approved payments",
+          value: formatAmount(summary.approvedAmount),
+          icon: CheckCircle2,
+          color: "text-emerald-400",
+          bg: "bg-emerald-500/10",
+        },
+        {
+          label: "Total due (active enrollments)",
+          value: formatAmount(summary.totalDue),
+          icon: CircleDollarSign,
+          color: "text-rose-400",
+          bg: "bg-rose-500/10",
+        },
+      ]
+    : [];
+
   return (
-    <div className="mx-auto max-w-[1160px]">
-      <div className="mb-5 flex items-center justify-between">
-        <span className="text-[12px] text-[#c4c8d0]">Home</span>        
+    <div className="mx-auto max-w-[1160px] space-y-6">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h1 className="text-[18px] font-bold text-[#dfe2e8]">
+            Dashboard overview
+          </h1>
+          <p className="mt-1 text-[13px] text-[#858b96]">
+            Current students, enrollments, courses, and payment activity.
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-label="Refresh dashboard summary"
+          onClick={() => setRefreshKey((key) => key + 1)}
+          disabled={loading}
+          className="border-[#323843] bg-transparent text-[#c3c7cf] hover:bg-[#202630]"
+        >
+          {loading ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <RefreshCw className="h-4 w-4" />
+          )}
+        </Button>
       </div>
 
-
-
-
-
-
-
-
-
-      <section className="rounded-xl border border-[#2a3039] bg-[#151a21] p-5 shadow-lg shadow-black/10 md:p-5">
-       
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-
-            <h2 className="text-[15px] font-semibold text-[#dfe2e8]">
-              Quick Start
-            </h2>
-
-            <p className="mt-1 text-[11px] text-[#858b96]">
-              Get up and running in 4 steps. Connect providers, route models,
-              monitor everything.
-            </p>
-
-          </div>
-
-          <button className="hidden items-center gap-2 rounded-md border border-[#323843] px-3 py-2 text-[10px] text-[#c3c7cf] transition hover:bg-[#202630] sm:flex">
-            <BookOpen size={14} /> Full Docs
-          </button>
+      {error && (
+        <div className="flex items-center justify-between gap-4 rounded-lg border border-rose-500/20 bg-rose-500/10 p-4 text-[13px] text-rose-300">
+          <span>{error}</span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setRefreshKey((key) => key + 1)}
+            className="border-rose-500/30 bg-transparent text-rose-200 hover:bg-rose-500/10"
+          >
+            Try again
+          </Button>
         </div>
+      )}
 
-        <div className="grid gap-2 md:grid-cols-2">
-          {quickStart.map(({ number, title, text, icon: Icon, tone }) => (
-            <div
-              key={title}
-              className="flex min-h-[63px] items-center gap-3 rounded-md border border-[#252c36] bg-[#10151d] px-3"
-            >
+      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {loading && !data
+          ? Array.from({ length: 8 }, (_, index) => (
               <div
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded ${toneClasses[tone]}`}
-              >
-                <Icon size={15} />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[12px] font-semibold text-[#d5d9e1]">
-                  <span className="mr-1 text-[#cfd3dc]">{number}</span>
-                  {title}
-                </p>
-                <p className="truncate text-[11px] text-[#858b96]">
-                  {text
-                    .split(/(API Keys|Providers|Request Logs|Analytics)/)
-                    .map((part, index) =>
-                      [
-                        "API Keys",
-                        "Providers",
-                        "Request Logs",
-                        "Analytics",
-                      ].includes(part) ? (
-                        <span
-                          key={`${part}-${index}`}
-                          className="text-[#e15082]"
-                        >
-                          {part}
-                        </span>
-                      ) : (
-                        part
-                      ),
-                    )}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-        
-        </section>
-
-
-
-
-
-
-
-
-
-      <section className="mt-6 rounded-xl border border-[#2a3039] bg-[#151a21] p-5">
-        <div className="mb-3 flex items-center justify-between">
-          <div>
-            <h2 className="text-[15px] font-semibold text-[#dfe2e8]">
-              Provider Topology
-            </h2>
-            <p className="mt-1 text-[11px] text-[#858b96]">
-              Connected providers routing through OmniRoute in real time
-            </p>
-          </div>
-          <div className="hidden gap-3 text-[10px] text-[#a1a6b0] sm:flex">
-            <span>
-              <i className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-[#43d28a]" />
-              Active
-            </span>
-            <span>
-              <i className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-[#e8b84d]" />
-              Recent
-            </span>
-            <span>
-              <i className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-[#e44c78]" />
-              Error
-            </span>
-          </div>
-        </div>
-        <div className="relative h-[310px] overflow-hidden rounded-lg border border-[#2a3039] bg-[#12171e]">
-          <div className="absolute left-1/2 top-[42%] h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#713c59] bg-[#321c2e] shadow-[0_0_36px_rgba(209,65,127,.12)]">
-            <div className="flex h-full flex-col items-center justify-center gap-1 text-[#e05d8b]">
-              <Network size={18} />
-              <span className="text-[10px] font-semibold">v.0.1</span>
-            </div>
-          </div>
-          {providers.map(([name, position, tone]) => (
-            <div
-              key={name}
-              className={`absolute ${position} hidden -translate-x-1/2 rounded-md border border-[#29313e] bg-[#0c1118] px-2 py-1 text-[9px] text-[#c3c7d0] shadow-md sm:block`}
-            >
-              <span
-                className={`mr-1.5 inline-block h-1.5 w-1.5 rounded-full ${tone === "green" ? "bg-[#47d492]" : tone === "pink" ? "bg-[#df507b]" : tone === "yellow" ? "bg-[#e8c44f]" : "bg-[#637bda]"}`}
+                key={index}
+                className="h-[116px] animate-pulse rounded-xl border border-[#2a3039] bg-[#151a21]"
               />
-              {name}
-            </div>
-          ))}
+            ))
+          : metrics.map(({ label, value, icon: Icon, color, bg }) => (
+              <article
+                key={label}
+                className="rounded-xl border border-[#2a3039] bg-[#151a21] p-4 shadow-lg shadow-black/10"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[12px] text-[#858b96]">{label}</p>
+                    <p className="mt-3 text-[22px] font-bold text-[#dfe2e8]">
+                      {value}
+                    </p>
+                  </div>
+                  <span
+                    className={`flex h-9 w-9 items-center justify-center rounded-lg ${bg} ${color}`}
+                  >
+                    <Icon className="h-[18px] w-[18px]" />
+                  </span>
+                </div>
+              </article>
+            ))}
+      </section>
+
+      <section className="rounded-xl border border-[#2a3039] bg-[#151a21] p-5 shadow-lg shadow-black/10">
+        <div className="mb-4">
+          <h2 className="text-[15px] font-semibold text-[#dfe2e8]">
+            Recent payments
+          </h2>
+          <p className="mt-1 text-[11px] text-[#858b96]">
+            Latest payment submissions across all statuses.
+          </p>
         </div>
+
+        {loading && !data ? (
+          <div className="flex min-h-32 items-center justify-center text-[13px] text-[#858b96]">
+            <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#5b52e8]" />
+            Loading payments...
+          </div>
+        ) : !data?.recentPayments.length ? (
+          <div className="rounded-lg border border-[#252c36] bg-[#10151d] p-6 text-center text-[12px] text-[#858b96]">
+            No payments have been submitted yet.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[700px] text-left text-[13px] text-[#d8dce4]">
+              <thead className="border-b border-[#252c36] bg-[#10151d] text-[11px] uppercase text-[#858b96]">
+                <tr>
+                  <th className="p-3">Reference</th>
+                  <th className="p-3">Student / Roll</th>
+                  <th className="p-3">Course</th>
+                  <th className="p-3">Amount</th>
+                  <th className="p-3">Status</th>
+                  <th className="p-3">Date</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#252c36]">
+                {data.recentPayments.map((payment) => (
+                  <tr key={payment.id} className="hover:bg-[#1b222c]">
+                    <td className="p-3 font-medium text-[#dfe2e8]">
+                      {payment.paymentReference}
+                    </td>
+                    <td className="p-3">
+                      <div>{payment.enrollment?.student?.fullName || "—"}</div>
+                      <div className="mt-1 text-[11px] text-[#858b96]">
+                        {payment.roll}
+                      </div>
+                    </td>
+                    <td className="p-3">
+                      {payment.enrollment?.course?.name || "—"}
+                    </td>
+                    <td className="p-3">{formatAmount(payment.amountReceived)}</td>
+                    <td className="p-3">
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-[10px] font-medium ${paymentStatusClass[payment.status]}`}
+                      >
+                        {payment.status}
+                      </span>
+                    </td>
+                    <td className="p-3 text-[12px] text-[#858b96]">
+                      {payment.paymentDate
+                        ? new Date(payment.paymentDate).toLocaleDateString()
+                        : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </div>
   );

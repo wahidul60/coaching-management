@@ -2,12 +2,31 @@ import { Request, Response, NextFunction } from 'express';
 import paymentService from '../services/payment.service.js';
 import {
   createPaymentSchema,
-  reviewPaymentSchema,
+  paymentLookupTokenSchema,
 } from '../validators/payment.validator.js';
 
 export const getPayments = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const { status, enrollmentId, roll, page: pageQuery, limit: limitQuery } = req.query;
+    const { status, enrollmentId, roll, token: tokenQuery, page: pageQuery, limit: limitQuery } = req.query;
+
+    let token: string | undefined;
+    if (tokenQuery !== undefined) {
+      const tokenResult = paymentLookupTokenSchema.safeParse(tokenQuery);
+      if (!tokenResult.success) {
+        res.status(400).json({
+          success: false,
+          error: {
+            message: 'Invalid payment token.',
+            details: tokenResult.error.errors.map((err) => ({
+              field: 'token',
+              message: err.message,
+            })),
+          },
+        });
+        return;
+      }
+      token = tokenResult.data;
+    }
 
     const parsedPage = parseInt(pageQuery as string, 10);
     const page = !isNaN(parsedPage) && parsedPage > 0 ? parsedPage : 1;
@@ -19,6 +38,7 @@ export const getPayments = async (req: Request, res: Response, next: NextFunctio
       status: status as 'PENDING' | 'APPROVED' | 'REJECTED' | undefined,
       enrollmentId: enrollmentId as string | undefined,
       roll: roll as string | undefined,
+      token,
       page,
       limit,
     });
@@ -81,43 +101,10 @@ export const createPayment = async (req: Request, res: Response, next: NextFunct
   }
 };
 
-export const reviewPayment = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-  try {
-    const { id } = req.params;
-    const validationResult = reviewPaymentSchema.safeParse(req.body);
-
-    if (!validationResult.success) {
-      res.status(400).json({
-        success: false,
-        error: {
-          message: 'Validation failed.',
-          details: validationResult.error.errors.map((err) => ({
-            field: err.path.join('.'),
-            message: err.message,
-          })),
-        },
-      });
-      return;
-    }
-
-    const reviewerName = validationResult.data.reviewerName || req.user?.email || req.user?.userId || 'Admin';
-    const result = await paymentService.reviewPayment(id, validationResult.data, reviewerName);
-
-    res.status(200).json({
-      success: true,
-      message: `Payment successfully ${validationResult.data.status.toLowerCase()}.`,
-      data: result,
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
 export const paymentController = {
   getPayments,
   getPaymentById,
   createPayment,
-  reviewPayment,
 };
 
 export default paymentController;

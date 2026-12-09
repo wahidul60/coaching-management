@@ -85,6 +85,14 @@ export const updateCourse = async (id: string, input: UpdateCourseInputDto) => {
 
 export const getCourses = async () => {
   return await prisma.course.findMany({
+    include: {
+      academicBatch: {
+        select: {
+          id: true,
+          name: true,
+        },
+      },
+    },
     orderBy: {
       createdAt: 'desc',
     },
