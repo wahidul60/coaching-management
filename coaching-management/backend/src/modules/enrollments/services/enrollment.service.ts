@@ -187,11 +187,11 @@ export const createEnrollment = async (
   ]);
 
   if (!student) {
-    throwError(404, 'No student found with this roll.');
+    return throwError(404, 'No student found with this roll.');
   }
 
   if (!course) {
-    throwError(404, 'Course not found.');
+    return throwError(404, 'Course not found.');
   }
 
   if (!course.isActive) {
@@ -241,7 +241,7 @@ export const updateEnrollment = async (
   });
 
   if (!existing) {
-    throwError(404, 'Enrollment not found.');
+    return throwError(404, 'Enrollment not found.');
   }
 
   // Prevent changing agreed fee after payments exist
@@ -291,7 +291,7 @@ export const deleteEnrollment = async (id: string) => {
   });
 
   if (!existing) {
-    throwError(404, 'Enrollment not found.');
+    return throwError(404, 'Enrollment not found.');
   }
 
   if (
