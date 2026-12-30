@@ -18,7 +18,28 @@ const app = express();
 app.set('trust proxy', true);
 
 app.use(helmet());
-app.use(cors());
+
+const allowedOrigins = [
+  'http://localhost:3000',
+  'https://coaching-management-liart.vercel.app',
+  process.env.CORS_ORIGIN,
+].filter((origin): origin is string => Boolean(origin));
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error(`Not allowed by CORS: ${origin}`));
+      }
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
+
 app.use(express.json());
 
 // Health check endpoint
@@ -40,4 +61,3 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use(errorHandler);
 
 export default app;
-
